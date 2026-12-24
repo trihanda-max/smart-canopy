@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#5e7285" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Smart Canopy" />
+    <title>Smart Canopy</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.2'%3E%3Cpath d='M3 11l9-7 9 7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M6 10v9h12v-9'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <!-- SIDEBAR KIRI -->
+      <aside class="sidebar" aria-label="Navigasi Utama">
+        <nav class="nav-list">
+          <button
+            class="nav-btn active"
+            data-page="ringkasan"
+            title="Ringkasan"
+            type="button"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9z" stroke-linejoin="round" />
+            </svg>
+            <span>Ringkasan</span>
+          </button>
+
+          <button class="nav-btn" data-page="riwayat" title="Riwayat" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8" stroke-linecap="round" />
+              <path d="M3 3v5h5M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Riwayat</span>
+          </button>
+
+          <button class="nav-btn" data-page="keamanan" title="Keamanan & Wireshark" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" stroke-linejoin="round" />
+              <path d="M9.5 12.2l1.8 1.8 3.7-3.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Keamanan</span>
+          </button>
+
+          <button class="nav-btn" data-page="pengaturan" title="Pengaturan & Bluetooth" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
+            </svg>
+            <span>Atur</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-dot-wrap" title="Status ESP32">
+          <span class="dot offline" id="sidebar-dot"></span>
+        </div>
+      </aside>
+
+      <!-- AREA UTAMA -->
+      <main class="main-area">
+        <header class="topbar">
+          <div class="top-metrics">
+            <span class="metric-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z" />
+              </svg>
+              <strong id="top-suhu">--°C</strong>
+            </span>
+            <span class="metric-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" />
+              </svg>
+              <strong id="top-lembap">--%</strong>
+            </span>
+          </div>
+
+          <div class="top-right">
+            <span class="clock-chip">
+              <span id="top-weather-icon" aria-hidden="true">☀️</span>
+              <strong id="top-jam">--:--</strong>
+            </span>
+          </div>
+        </header>
+
+        <section class="hero">
+          <h1 id="hero-title">Smart Canopy</h1>
+          <p id="hero-subtitle">Menghubungkan ke Firebase...</p>
+        </section>
+
+        <!-- ===== PAGE 1: RINGKASAN ===== -->
+        <section id="page-ringkasan" class="page active">
+          <div class="cards-grid">
+            <!-- Card 1: Suhu & Preview LCD 16x2 -->
+            <article class="glass-card">
+              <div class="temp-dial">
+                <button class="dial-btn" id="btn-suhu-minus" title="Simulasi Turun Suhu" data-demo="true" type="button">−</button>
+                <div class="dial-value"><span id="nilai-suhu">0</span><sup>°C</sup></div>
+                <button class="dial-btn" id="btn-suhu-plus" title="Simulasi Naik Suhu" data-demo="true" type="button">+</button>
+              </div>
+
+              <div class="lcd-preview" aria-label="Preview layar LCD 16x2">
+                <div class="lcd-tag">LCD 16x2 Preview</div>
+                <div class="lcd-screen">
+                  <span id="lcd-line-1">T:0.0C H:0%</span>
+                  <span id="lcd-line-2">Cerah -> Buka</span>
+                </div>
+              </div>
+
+              <div class="card-bottom-row">
+                <div>
+                  <h3 class="card-title">Sensor Suhu</h3>
+                  <p class="card-sub">Kelembapan udara: <span id="nilai-lembap">0%</span></p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 2: Visual Cuaca -->
+            <article class="glass-card weather-visual sunny" id="weather-card">
+              <div class="weather-visual-top">
+                <span class="weather-pill" id="weather-badge">Cerah</span>
+              </div>
+              <div class="weather-svg-wrap" id="weather-svg-wrap" aria-hidden="true"></div>
+              <div class="weather-visual-bottom">
+                <h3 id="weather-title">Cuaca Cerah</h3>
+                <p id="weather-desc">Aman untuk menjemur, kanopi terbuka.</p>
+              </div>
+            </article>
+
+            <!-- Card 3: Koneksi & Terminal Bluetooth -->
+            <article class="glass-card">
+              <div class="net-top">
+                <span class="badge badge-sec" id="conn-jalur">Firebase + MQTTS</span>
+                <span class="conn-dot-wrap">
+                  <span class="dot offline" id="conn-card-dot"></span>
+                  <span id="conn-status-text">Offline</span>
+                </span>
+              </div>
+
+              <button class="net-center-pill" id="btn-ble-quick" type="button">
+                Panduan Terminal Bluetooth
+              </button>
+
+              <div class="card-bottom-row">
+                <div>
+                  <h3 class="card-title">ESP32 Status</h3>
+                  <p class="card-sub" id="conn-last-seen">Menunggu data ESP32...</p>
+                  <p class="card-sub" id="conn-offline-info"></p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 4: Sensor Hujan -->
+            <article class="glass-card">
+              <div class="rain-badge-bar dry" id="rain-badge">KERING</div>
+
+              <div class="rain-reading">
+                <strong id="rain-adc">4095</strong>
+                <span class="rain-caption">ADC • <span id="rain-persen">0%</span> basah</span>
+              </div>
+
+              <div class="card-bottom-row">
+                <div>
+                  <h3 class="card-title">Sensor Hujan</h3>
+                  <p class="card-sub">Batas &lt;2400 tutup • &gt;2650 buka</p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 5: Status Kanopi -->
+            <article class="glass-card canopy-card">
+              <div class="canopy-hero open" id="canopy-header">
+                <div class="canopy-hero-text">
+                  <span class="canopy-eyebrow">Posisi Kanopi</span>
+                  <h3 id="canopy-status-text">TERBUKA</h3>
+                  <p id="canopy-last-change">Diubah: --:--</p>
+                </div>
+                <div class="canopy-svg-wrap" id="canopy-svg" aria-hidden="true"></div>
+              </div>
+
+              <div class="card-bottom-row canopy-footer">
+                <div>
+                  <h3 class="card-title">Motor Servo SG90</h3>
+                  <p class="card-sub">Sudut <strong id="canopy-sudut">0°</strong> • <span id="canopy-servo">Siaga (360°)</span></p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===== PAGE 2: RIWAYAT ===== -->
+        <section id="page-riwayat" class="page">
+          <div class="panel-wide">
+            <div class="panel-wide-head">
+              <div>
+                <h2>Arsip Kejadian</h2>
+                <p class="muted-text">
+                  Terhubung ke Firebase Realtime Database (smartcanopy/riwayat).
+                </p>
+              </div>
+              <button class="btn-primary" id="btn-export-csv" type="button">Export CSV</button>
+            </div>
+
+            <div class="quick-filter-btns" aria-label="Filter rentang waktu cepat">
+              <button class="range-btn" data-range="hari-ini" type="button">Hari Ini</button>
+              <button class="range-btn" data-range="kemarin" type="button">Kemarin</button>
+              <button class="range-btn" data-range="7-hari" type="button">7 Hari Lalu</button>
+              <button class="range-btn" data-range="bulan-ini" type="button">Bulan Ini</button>
+              <button class="range-btn" data-range="bulan-lalu" type="button">Bulan Lalu</button>
+            </div>
+
+            <div class="filter-bar">
+              <label class="field">
+                <span>Dari Tanggal</span>
+                <input type="date" id="filter-dari" />
+              </label>
+              <label class="field">
+                <span>Sampai Tanggal</span>
+                <input type="date" id="filter-sampai" />
+              </label>
+              <label class="field">
+                <span>Filter Status</span>
+                <select id="filter-pemicu">
+                  <option value="SEMUA">Semua</option>
+                  <option value="Hujan">Kondisi Hujan</option>
+                  <option value="Cerah">Kondisi Cerah</option>
+                  <option value="Otomatis">Otomatis (Sensor)</option>
+                  <option value="Manual">Manual (Web / Bot / BT)</option>
+                  <option value="Offline">Sync Offline</option>
+                </select>
+              </label>
+              <button class="btn-ghost" id="btn-filter-reset" type="button">Reset</button>
+            </div>
+
+            <div class="table-meta">
+              Menampilkan <strong id="riwayat-count">0</strong> catatan
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tanggal &amp; Jam</th>
+                    <th>Cuaca</th>
+                    <th>Suhu</th>
+                    <th>Kanopi</th>
+                    <th>Pemicu</th>
+                    <th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="riwayat-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== PAGE 3: KEAMANAN & TELEMETRI ===== -->
+        <section id="page-keamanan" class="page">
+          <div class="panel-wide">
+            <div class="panel-wide-head">
+              <div>
+                <h2>Telemetri &amp; Uji Wireshark</h2>
+                <p class="muted-text">
+                  Wireshark dipakai untuk membuktikan paket data terenkripsi (TLS), bukan terbaca polos di jaringan.
+                </p>
+              </div>
+              <button class="btn-ghost" id="btn-clear-log" type="button">Bersihkan Log</button>
+            </div>
+
+            <div class="sec-grid">
+              <div class="sec-box">
+                <span class="sec-label">MQTT ESP32</span>
+                <strong>MQTTS (Port 8883)</strong>
+                <span class="sec-note">Filter Wireshark: tcp.port == 8883 (bandingkan dengan 1883 polos)</span>
+              </div>
+              <div class="sec-box">
+                <span class="sec-label">Web Dashboard</span>
+                <strong>HTTPS + WSS (Port 443)</strong>
+                <span class="sec-note">Tampil sebagai TLS Application Data</span>
+              </div>
+              <div class="sec-box">
+                <span class="sec-label">Database Riwayat</span>
+                <strong>Firebase RTDB (HTTPS)</strong>
+                <span class="sec-note">smart-canopy-iot-default-rtdb.asia-southeast1</span>
+              </div>
+              <div class="sec-box">
+                <span class="sec-label">Notifikasi Telegram</span>
+                <strong>HTTPS Bot API</strong>
+                <span class="sec-note" id="sec-conn-status">Status: Menghubungkan...</span>
+              </div>
+            </div>
+
+            <div class="terminal-box">
+              <div class="terminal-head">
+                <span>LIVE TELEMETRI (FIREBASE, KONTROL WEB &amp; STATUS)</span>
+                <span class="badge badge-sec">TLS Encrypted</span>
+              </div>
+              <ul class="log-list" id="mqtt-log-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== PAGE 4: PENGATURAN ===== -->
+        <section id="page-pengaturan" class="page">
+          <div class="panel-wide">
+            <div class="panel-wide-head">
+              <div>
+                <h2>Pengaturan Sistem</h2>
+                <p class="muted-text">
+                  Atur notifikasi Telegram, Firebase, Terminal Bluetooth offline, konfigurasi Wi-Fi, dan kontrak data ESP32.
+                </p>
+              </div>
+            </div>
+
+            <div class="settings-list">
+              <div class="setting-row">
+                <div>
+                  <strong>Notifikasi Telegram (per kejadian)</strong>
+                  <p class="muted-text">
+                    Dikirim oleh ESP32 saat hujan, cuaca kering, atau kontrol manual. Toggle ini tersinkron langsung ke ESP32.
+                  </p>
+                </div>
+                <label class="switch" aria-label="Toggle Notifikasi Telegram">
+                  <input type="checkbox" id="setting-telegram" checked />
+                  <span class="slider-switch"></span>
+                </label>
+              </div>
+
+              <div class="setting-row" id="row-sim-offline" data-demo="true">
+                <div>
+                  <strong>Simulasikan ESP32 Offline (Wi-Fi putus)</strong>
+                  <p class="muted-text">
+                    Uji tampilan indikator offline dan antrean log lokal.
+                  </p>
+                </div>
+                <label class="switch" aria-label="Toggle Offline">
+                  <input type="checkbox" id="setting-offline" />
+                  <span class="slider-switch"></span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <strong>Database &amp; Penyimpanan Riwayat</strong>
+                  <p class="muted-text">
+                    Firebase Realtime Database (/smartcanopy/status, /kontrol, /riwayat).
+                  </p>
+                </div>
+                <span class="badge badge-soft" id="fb-status-badge">Menghubungkan...</span>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <strong>Terminal Bluetooth Offline (Android)</strong>
+                  <p class="muted-text" id="ble-status-text">
+                    Kontrol cadangan &amp; ubah Wi-Fi saat offline lewat Serial Bluetooth Terminal (SmartCanopy-ESP32).
+                  </p>
+                </div>
+                <button class="btn-primary" id="btn-connect-ble" type="button">Salin Perintah BT</button>
+              </div>
+            </div>
+
+            <details class="contract-accordion" id="bt-guide-accordion">
+              <summary>Lihat Daftar Perintah Terminal Bluetooth (Mode Offline &amp; Ubah Wi-Fi)</summary>
+              <div class="contract-box">
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Perintah</th>
+                        <th>Aksi di ESP32</th>
+                        <th>Balasan ke HP</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>STATUS</code></td>
+                        <td>Baca kondisi sensor &amp; status alat</td>
+                        <td>Suhu, cuaca, posisi kanopi, mode, Wi-Fi</td>
+                      </tr>
+                      <tr>
+                        <td><code>BUKA</code></td>
+                        <td>Mode manual, kanopi terbuka</td>
+                        <td>Kontrol Manual: Kanopi telah DIBUKA.</td>
+                      </tr>
+                      <tr>
+                        <td><code>TUTUP</code></td>
+                        <td>Mode manual, kanopi tertutup</td>
+                        <td>Kontrol Manual: Kanopi telah DITUTUP.</td>
+                      </tr>
+                      <tr>
+                        <td><code>AUTO</code></td>
+                        <td>Kembali ikut sensor hujan</td>
+                        <td>Mode kembali AUTO (mengikuti sensor hujan).</td>
+                      </tr>
+                      <tr>
+                        <td><code>WIFI:ssid,password</code></td>
+                        <td>Simpan Wi-Fi baru ke memori Preferences (NVS)</td>
+                        <td>[WiFi] Disimpan! Mencoba konek ke: ...</td>
+                      </tr>
+                      <tr>
+                        <td><code>RESETWIFI</code></td>
+                        <td>Hapus Wi-Fi tersimpan lalu restart</td>
+                        <td>Data Wi-Fi dihapus. ESP32 restart...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="contract-accordion">
+              <summary>Lihat Kontrak Data JSON (Firebase &amp; ESP32 ↔ Dashboard)</summary>
+              <div class="contract-box">
+                <pre id="json-contract-preview"></pre>
+              </div>
+            </details>
+          </div>
+        </section>
+      </main>
+
+      <!-- PANEL KONTROL KANAN -->
+      <aside class="control-panel">
+        <div class="control-head">
+          <h2>Kontrol</h2>
+          <span class="mode-badge" id="mode-pill">Otomatis</span>
+        </div>
+
+        <div class="ctrl-card">
+          <div class="ctrl-card-row">
+            <div>
+              <h3>Mode Otomatis</h3>
+              <p id="mode-hint">Ikut sensor hujan</p>
+            </div>
+            <label class="switch" aria-label="Toggle Mode Otomatis">
+              <input type="checkbox" id="toggle-auto" checked />
+              <span class="slider-switch"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="ctrl-card">
+          <div class="ctrl-card-row">
+            <div>
+              <h3>Posisi Kanopi</h3>
+              <p id="ctrl-kanopi-sub">Terbuka (ON) (0°)</p>
+            </div>
+            <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M3 10l9-6 9 6" stroke-linejoin="round" />
+              <path d="M5 10v8M19 10v8M3 18h18" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="canopy-slider-wrap">
+            <input type="range" id="canopy-slider" min="0" max="1" step="1" value="1" aria-label="Atur posisi kanopi" />
+            <div class="slider-labels">
+              <button type="button" class="pos-btn" data-pos="0">OFF (Tutup)</button>
+              <button type="button" class="pos-btn active" data-pos="1">ON (Buka)</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="ctrl-card sim-accordion" id="sim-accordion" data-demo="true">
+          <summary class="sim-summary">
+            <span>Simulasi Sensor</span>
+            <span class="badge-mini">Sementara</span>
+          </summary>
+          <div class="sim-body">
+            <div class="sim-grid">
+              <button type="button" class="sim-btn active" data-sim="cerah">Cerah</button>
+              <button type="button" class="sim-btn" data-sim="hujan">Hujan</button>
+            </div>
+            <button type="button" class="sim-offline-btn" id="btn-sim-offline">Uji Putus Wi-Fi (Offline)</button>
+          </div>
+        </details>
+      </aside>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
