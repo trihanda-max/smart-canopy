@@ -50,6 +50,7 @@ const defaultDummyRiwayat = [
     waktu: "2026-12-19 14:20:00",
     cuaca: "CERAH",
     suhu: 30,
+    kelembapan: 65,
     kanopi: "TERBUKA",
     pemicu: "Otomatis (Sensor)",
     ket: "Cuaca cerah, kanopi terbuka.",
@@ -57,18 +58,6 @@ const defaultDummyRiwayat = [
 ];
 
 let riwayatData = MODE_DEMO ? [...defaultDummyRiwayat] : [];
-
-const mqttLogs = [
-  { cls: "ok", text: "[INIT] Dashboard Smart Canopy siap." },
-  {
-    cls: "ok",
-    text: "[INFO] ESP32: MQTTS 8883 • Firebase RTDB (HTTPS) • Web: HTTPS + WSS 443.",
-  },
-  {
-    cls: "tg",
-    text: "[TELEGRAM] Notifikasi dikirim oleh ESP32 per kejadian.",
-  },
-];
 
 const BT_COMMANDS_TEXT = [
   "STATUS             - cek sensor & kondisi alat",
@@ -90,7 +79,6 @@ const POS_MAP = [
 const PAGE_HEADINGS = {
   ringkasan: "Smart Canopy",
   riwayat: "Riwayat",
-  keamanan: "Keamanan Jaringan",
   pengaturan: "Pengaturan",
 };
 
@@ -140,11 +128,18 @@ function normalizeRiwayatItem(item) {
     }
   }
 
+  const hasHum =
+    item.kelembapan !== null &&
+    item.kelembapan !== undefined &&
+    String(item.kelembapan).trim() !== "" &&
+    String(item.kelembapan).trim() !== "-";
+
   return {
     waktu: waktuStr || "-",
     _ms: waktuMs,
     cuaca: String(item.cuaca || "CERAH").toUpperCase(),
     suhu: item.suhu != null ? item.suhu : "-",
+    kelembapan: hasHum ? item.kelembapan : "-",
     kanopi: String(item.kanopi || "-").toUpperCase(),
     pemicu: String(item.pemicu || "-"),
     ket: String(item.ket || "-"),
@@ -239,11 +234,9 @@ function showToast(message) {
 }
 
 function addLog(text, cls = "ok") {
-  mqttLogs.unshift({
-    cls,
-    text: `[${formatTimestamp(new Date()).slice(11)}] ${text}`,
-  });
-  if (mqttLogs.length > 40) mqttLogs.pop();
+  const line = `[${formatTimestamp(new Date()).slice(11)}] ${text}`;
+  if (cls === "warn") console.warn(line);
+  else console.info(line);
 }
 
 // =====================================================================
@@ -286,7 +279,6 @@ function kirimKontrolFirebase(patch, withCmdId = true, labelAksi = "") {
     .update(payload)
     .then(() => {
       addLog(`[WEB->FB] Kontrol dikirim: ${JSON.stringify(payload)}`, "ok");
-      renderMqttLogs();
       if (labelAksi) {
         showToast(`${labelAksi} — menunggu respons ESP32 (±10 dtk)...`);
       }
@@ -297,7 +289,6 @@ function kirimKontrolFirebase(patch, withCmdId = true, labelAksi = "") {
         `[FIREBASE-ERR] Gagal kirim kontrol: ${err.code || err.message}`,
         "warn",
       );
-      renderMqttLogs();
       showToast("Gagal mengirim kontrol ke Firebase.");
     });
 }
@@ -311,7 +302,6 @@ function simpanStatusFirebase(patch) {
         `[FIREBASE-ERR] Gagal simpan status: ${err.code || err.message}`,
         "warn",
       );
-      renderMqttLogs();
     });
 }
 
@@ -324,7 +314,6 @@ function simpanRiwayatFirebase(key, row) {
         `[FIREBASE-ERR] Gagal simpan riwayat: ${err.code || err.message}`,
         "warn",
       );
-      renderMqttLogs();
     });
 }
 
@@ -349,7 +338,6 @@ function syncOfflineQueue() {
         `[FIREBASE-ERR] Sync offline gagal: ${err.code || err.message}`,
         "warn",
       );
-      renderMqttLogs();
     });
 }
 
@@ -433,7 +421,7 @@ function initFirebase() {
         state.cuaca = Number(adcRaw) < 2400 ? "HUJAN" : "CERAH";
       }
 
-      // Cek konfirmasi perintah web (agar slider tidak loncat balik saat menunggu ESP32)
+      // Cek konfirmasi perintah web (agar tombol posisi tidak loncat balik saat menunggu ESP32)
       const ackId =
         data.last_cmd_id != null ? Number(data.last_cmd_id) : null;
       const sedangMenungguAck =
@@ -566,6 +554,7 @@ function catatRiwayatDemo(pemicu, keterangan, pesanTelegram) {
     _ms: now.getTime(),
     cuaca: state.cuaca,
     suhu: state.suhu,
+    kelembapan: state.kelembapan,
     kanopi: pos.label,
     pemicu: labelPemicu,
     ket: keterangan,
@@ -620,6 +609,7 @@ function buildContractJson() {
           waktu_ms: { ".sv": "timestamp" },
           cuaca: state.cuaca,
           suhu: state.suhu,
+          kelembapan: state.kelembapan,
           kanopi: pos.label,
           pemicu: "Manual (Web)",
           ket: "Contoh catatan kejadian.",
@@ -632,8 +622,6 @@ function buildContractJson() {
 function getHeroSubtitle() {
   if (currentPage === "riwayat")
     return "Pantau dan unduh catatan cuaca serta aktivitas kanopi.";
-  if (currentPage === "keamanan")
-    return "Status enkripsi MQTTS / WSS, Firebase RTDB, dan log telemetri.";
   if (currentPage === "pengaturan")
     return "Konfigurasi Telegram, Firebase, dan Terminal Bluetooth.";
 
@@ -747,14 +735,13 @@ function renderAll() {
     ? "Ikut sensor hujan"
     : "Diatur manual dari dashboard / bot";
 
-  document.getElementById("canopy-slider").value = state.kanopiPos;
   document.getElementById("ctrl-kanopi-sub").textContent =
     `${pos.title} (${pos.sudut}°)`;
   document.querySelectorAll(".pos-btn").forEach((btn) => {
     btn.classList.toggle("active", Number(btn.dataset.pos) === state.kanopiPos);
   });
 
-  // Pengaturan & Keamanan
+  // Pengaturan
   document.getElementById("setting-telegram").checked = state.telegramOn;
   const settingOffline = document.getElementById("setting-offline");
   if (settingOffline) settingOffline.checked = !state.online;
@@ -767,20 +754,17 @@ function renderAll() {
       ? "Uji Putus Wi-Fi (Offline)"
       : "Sambungkan Kembali Wi-Fi";
   }
-  document.getElementById("sec-conn-status").textContent =
-    `Firebase: ${getFbBadgeLabel()} • ESP32: ${state.online ? "Online" : "Offline"}`;
   document.getElementById("json-contract-preview").textContent = JSON.stringify(
     buildContractJson(),
     null,
     2,
   );
 
-  renderMqttLogs();
   tampilkanRiwayat();
 }
 
 // =====================================================================
-// RIWAYAT & LOG
+// RIWAYAT & EXPORT CSV
 // =====================================================================
 function getFilteredRiwayat() {
   const dari = document.getElementById("filter-dari").value;
@@ -821,7 +805,7 @@ function tampilkanRiwayat() {
   if (rows.length === 0) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = 6;
+    td.colSpan = 7;
     td.style.textAlign = "center";
     td.style.color = "#64748b";
     td.style.padding = "22px";
@@ -848,6 +832,15 @@ function tampilkanRiwayat() {
     tdSuhu.textContent = item.suhu === "-" ? "-" : `${item.suhu}°C`;
     tr.appendChild(tdSuhu);
 
+    const tdLembap = document.createElement("td");
+    if (item.kelembapan === "-") {
+      tdLembap.textContent = "-";
+    } else {
+      const humText = String(item.kelembapan).trim();
+      tdLembap.textContent = humText.endsWith("%") ? humText : `${humText}%`;
+    }
+    tr.appendChild(tdLembap);
+
     const tdKanopi = document.createElement("td");
     tdKanopi.textContent = item.kanopi;
     tr.appendChild(tdKanopi);
@@ -866,17 +859,6 @@ function tampilkanRiwayat() {
   });
 }
 
-function renderMqttLogs() {
-  const list = document.getElementById("mqtt-log-list");
-  list.innerHTML = "";
-  mqttLogs.forEach((entry) => {
-    const li = document.createElement("li");
-    li.className = entry.cls;
-    li.textContent = entry.text;
-    list.appendChild(li);
-  });
-}
-
 function exportCsv() {
   const rows = getFilteredRiwayat();
   if (rows.length === 0) {
@@ -887,6 +869,7 @@ function exportCsv() {
     "Tanggal & Jam",
     "Cuaca",
     "Suhu (°C)",
+    "Kelembapan (%)",
     "Kanopi",
     "Pemicu",
     "Keterangan",
@@ -895,7 +878,9 @@ function exportCsv() {
   const csvLines = [
     header.map(escape).join(","),
     ...rows.map((r) =>
-      [r.waktu, r.cuaca, r.suhu, r.kanopi, r.pemicu, r.ket].map(escape).join(","),
+      [r.waktu, r.cuaca, r.suhu, r.kelembapan, r.kanopi, r.pemicu, r.ket]
+        .map(escape)
+        .join(","),
     ),
   ];
   const blob = new Blob([csvLines.join("\n")], {
@@ -984,10 +969,6 @@ function setManualCanopy(posIndex) {
   );
   renderAll();
 }
-
-document.getElementById("canopy-slider").addEventListener("input", (e) => {
-  setManualCanopy(Number(e.target.value));
-});
 
 document.querySelectorAll(".pos-btn").forEach((btn) => {
   btn.addEventListener("click", () => setManualCanopy(Number(btn.dataset.pos)));
@@ -1186,11 +1167,6 @@ document.getElementById("btn-filter-reset").addEventListener("click", () => {
   tampilkanRiwayat();
 });
 document.getElementById("btn-export-csv").addEventListener("click", exportCsv);
-document.getElementById("btn-clear-log").addEventListener("click", () => {
-  mqttLogs.length = 0;
-  addLog("[INFO] Log dibersihkan.", "ok");
-  renderMqttLogs();
-});
 
 function updateClock() {
   document.getElementById("top-jam").textContent = formatJam(new Date());

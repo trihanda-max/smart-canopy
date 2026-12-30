@@ -752,65 +752,41 @@ body {
   transform: translateX(22px);
 }
 
-/* SLIDER POSISI KANOPI */
+/* SWITCH POSISI KANOPI */
 .canopy-slider-wrap {
-  margin-top: 16px;
-}
-
-#canopy-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 11px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.26);
-  outline: none;
-  cursor: pointer;
-}
-
-#canopy-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 9px;
-  background: #ffffff;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
-  cursor: pointer;
-}
-
-#canopy-slider::-moz-range-thumb {
-  width: 26px;
-  height: 26px;
-  border-radius: 9px;
-  background: #ffffff;
-  border: none;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
-  cursor: pointer;
+  margin-top: 14px;
 }
 
 .slider-labels {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  margin-top: 10px;
   gap: 6px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .pos-btn {
-  padding: 6px 4px;
+  padding: 9px 8px;
   border: none;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 11.5px;
-  font-weight: 600;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.18s ease;
+}
+
+.pos-btn:hover {
+  color: #fff;
 }
 
 .pos-btn.active {
   background: #ffffff;
   color: var(--text-dark);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
 }
 
 /* SIMULASI SENSOR (COLLAPSIBLE) */
@@ -887,7 +863,7 @@ body {
   border-color: var(--accent-red);
 }
 
-/* PANEL LEBAR (RIWAYAT, KEAMANAN, PENGATURAN) */
+/* PANEL LEBAR (RIWAYAT, PENGATURAN) */
 .panel-wide {
   background: var(--glass-light);
   color: var(--text-dark);
@@ -1026,7 +1002,7 @@ body {
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 720px;
+  min-width: 820px;
   font-size: 13px;
 }
 
@@ -1078,11 +1054,12 @@ body {
   color: #334155;
 }
 
-/* KEAMANAN & TERMINAL */
-.sec-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px;
+/* KONTRAK DATA & TABEL PERINTAH BT */
+.contract-box {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 16px;
+  overflow: hidden;
 }
 
 .contract-box code {
@@ -1092,73 +1069,6 @@ body {
   color: var(--accent-blue);
   font-weight: 700;
   font-size: 12px;
-}
-
-.sec-box {
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(15, 23, 42, 0.07);
-  border-radius: 16px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.sec-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-muted);
-  text-transform: uppercase;
-}
-
-.sec-box strong {
-  font-size: 14.5px;
-}
-
-.sec-note {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.terminal-box,
-.contract-box {
-  background: #0f172a;
-  color: #e2e8f0;
-  border-radius: 16px;
-  overflow: hidden;
-}
-
-.terminal-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.06);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.log-list {
-  list-style: none;
-  max-height: 290px;
-  overflow-y: auto;
-  padding: 12px 14px;
-  font-family: "Courier New", Consolas, monospace;
-  font-size: 12.5px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.log-list li.ok {
-  color: #86efac;
-}
-.log-list li.tg {
-  color: #7dd3fc;
-}
-.log-list li.warn {
-  color: #fca5a5;
 }
 
 /* PENGATURAN */
@@ -1247,8 +1157,7 @@ body {
 }
 
 @media (max-width: 900px) {
-  .cards-grid,
-  .sec-grid {
+  .cards-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1293,7 +1202,6 @@ body {
     padding: 18px 16px 20px;
   }
   .cards-grid,
-  .sec-grid,
   .control-panel {
     grid-template-columns: 1fr;
   }

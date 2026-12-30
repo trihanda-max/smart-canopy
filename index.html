@@ -41,14 +41,6 @@
             <span>Riwayat</span>
           </button>
 
-          <button class="nav-btn" data-page="keamanan" title="Keamanan & Wireshark" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" stroke-linejoin="round" />
-              <path d="M9.5 12.2l1.8 1.8 3.7-3.8" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            <span>Keamanan</span>
-          </button>
-
           <button class="nav-btn" data-page="pengaturan" title="Pengaturan & Bluetooth" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
               <circle cx="12" cy="12" r="3" />
@@ -249,6 +241,7 @@
                     <th>Tanggal &amp; Jam</th>
                     <th>Cuaca</th>
                     <th>Suhu</th>
+                    <th>Kelembapan</th>
                     <th>Kanopi</th>
                     <th>Pemicu</th>
                     <th>Keterangan</th>
@@ -260,53 +253,7 @@
           </div>
         </section>
 
-        <!-- ===== PAGE 3: KEAMANAN & TELEMETRI ===== -->
-        <section id="page-keamanan" class="page">
-          <div class="panel-wide">
-            <div class="panel-wide-head">
-              <div>
-                <h2>Telemetri &amp; Uji Wireshark</h2>
-                <p class="muted-text">
-                  Wireshark dipakai untuk membuktikan paket data terenkripsi (TLS), bukan terbaca polos di jaringan.
-                </p>
-              </div>
-              <button class="btn-ghost" id="btn-clear-log" type="button">Bersihkan Log</button>
-            </div>
-
-            <div class="sec-grid">
-              <div class="sec-box">
-                <span class="sec-label">MQTT ESP32</span>
-                <strong>MQTTS (Port 8883)</strong>
-                <span class="sec-note">Filter Wireshark: tcp.port == 8883 (bandingkan dengan 1883 polos)</span>
-              </div>
-              <div class="sec-box">
-                <span class="sec-label">Web Dashboard</span>
-                <strong>HTTPS + WSS (Port 443)</strong>
-                <span class="sec-note">Tampil sebagai TLS Application Data</span>
-              </div>
-              <div class="sec-box">
-                <span class="sec-label">Database Riwayat</span>
-                <strong>Firebase RTDB (HTTPS)</strong>
-                <span class="sec-note">smart-canopy-iot-default-rtdb.asia-southeast1</span>
-              </div>
-              <div class="sec-box">
-                <span class="sec-label">Notifikasi Telegram</span>
-                <strong>HTTPS Bot API</strong>
-                <span class="sec-note" id="sec-conn-status">Status: Menghubungkan...</span>
-              </div>
-            </div>
-
-            <div class="terminal-box">
-              <div class="terminal-head">
-                <span>LIVE TELEMETRI (FIREBASE, KONTROL WEB &amp; STATUS)</span>
-                <span class="badge badge-sec">TLS Encrypted</span>
-              </div>
-              <ul class="log-list" id="mqtt-log-list"></ul>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===== PAGE 4: PENGATURAN ===== -->
+        <!-- ===== PAGE 3: PENGATURAN ===== -->
         <section id="page-pengaturan" class="page">
           <div class="panel-wide">
             <div class="panel-wide-head">
@@ -457,8 +404,7 @@
             </svg>
           </div>
           <div class="canopy-slider-wrap">
-            <input type="range" id="canopy-slider" min="0" max="1" step="1" value="1" aria-label="Atur posisi kanopi" />
-            <div class="slider-labels">
+            <div class="slider-labels" role="group" aria-label="Switch posisi kanopi">
               <button type="button" class="pos-btn" data-pos="0">OFF (Tutup)</button>
               <button type="button" class="pos-btn active" data-pos="1">ON (Buka)</button>
             </div>

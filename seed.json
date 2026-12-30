@@ -1,0 +1,30 @@
+{
+  "smartcanopy": {
+    "status": {
+      "suhu": 30,
+      "kelembapan": 65,
+      "cuaca": "CERAH",
+      "hujan_adc": 4095,
+      "kanopi": "TERBUKA",
+      "sudut_servo": 0,
+      "mode": "OTOMATIS",
+      "online": true,
+      "updated_at": "2026-12-19 14:20:00"
+    },
+    "kontrol": {
+      "mode": "OTOMATIS",
+      "kanopi": "TERBUKA"
+    },
+    "riwayat": {
+      "20261219_142000": {
+        "waktu": "2026-12-19 14:20:00",
+        "cuaca": "CERAH",
+        "suhu": 30,
+        "kelembapan": 65,
+        "kanopi": "TERBUKA",
+        "pemicu": "Otomatis (Sensor)",
+        "ket": "Cuaca cerah, kanopi terbuka."
+      }
+    }
+  }
+}
