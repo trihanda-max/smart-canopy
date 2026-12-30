@@ -14,7 +14,7 @@
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.2'%3E%3Cpath d='M3 11l9-7 9 7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M6 10v9h12v-9'/%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?v=2" />
   </head>
   <body>
     <div class="app-shell" id="app-shell">
@@ -92,9 +92,7 @@
             <!-- Card 1: Suhu & Preview LCD 16x2 -->
             <article class="glass-card">
               <div class="temp-dial">
-                <button class="dial-btn" id="btn-suhu-minus" title="Simulasi Turun Suhu" data-demo="true" type="button">−</button>
                 <div class="dial-value"><span id="nilai-suhu">0</span><sup>°C</sup></div>
-                <button class="dial-btn" id="btn-suhu-plus" title="Simulasi Naik Suhu" data-demo="true" type="button">+</button>
               </div>
 
               <div class="lcd-preview" aria-label="Preview layar LCD 16x2">
@@ -128,7 +126,7 @@
             <!-- Card 3: Koneksi & Terminal Bluetooth -->
             <article class="glass-card">
               <div class="net-top">
-                <span class="badge badge-sec" id="conn-jalur">Firebase + MQTTS</span>
+                <span class="badge badge-sec" id="conn-jalur">Lokal / BT</span>
                 <span class="conn-dot-wrap">
                   <span class="dot offline" id="conn-card-dot"></span>
                   <span id="conn-status-text">Offline</span>
@@ -279,7 +277,7 @@
                 </label>
               </div>
 
-              <div class="setting-row" id="row-sim-offline" data-demo="true">
+              <div class="setting-row" id="row-sim-offline" data-demo="true" style="display: none">
                 <div>
                   <strong>Simulasikan ESP32 Offline (Wi-Fi putus)</strong>
                   <p class="muted-text">
@@ -411,7 +409,7 @@
           </div>
         </div>
 
-        <details class="ctrl-card sim-accordion" id="sim-accordion" data-demo="true">
+        <details class="ctrl-card sim-accordion" id="sim-accordion" data-demo="true" style="display: none">
           <summary class="sim-summary">
             <span>Simulasi Sensor</span>
             <span class="badge-mini">Sementara</span>
@@ -431,6 +429,6 @@
 
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-    <script src="./app.js"></script>
+    <script src="./app.js?v=2"></script>
   </body>
 </html>

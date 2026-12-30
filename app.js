@@ -104,11 +104,21 @@ function parseKanopiPos(label) {
   return 1;
 }
 
+function hasValidValue(v) {
+  if (v === null || v === undefined) return false;
+  const s = String(v).trim();
+  return s !== "" && s !== "-";
+}
+
 function normalizeRiwayatItem(item) {
   let waktuMs = 0;
   let waktuStr = "";
 
-  if (item.waktu_ms != null && Number.isFinite(Number(item.waktu_ms))) {
+  if (
+    item.waktu_ms != null &&
+    Number.isFinite(Number(item.waktu_ms)) &&
+    Number(item.waktu_ms) > 0
+  ) {
     waktuMs = Number(item.waktu_ms);
     waktuStr = formatTimestamp(new Date(waktuMs));
   } else if (typeof item.waktu === "string" && item.waktu.trim()) {
@@ -128,18 +138,12 @@ function normalizeRiwayatItem(item) {
     }
   }
 
-  const hasHum =
-    item.kelembapan !== null &&
-    item.kelembapan !== undefined &&
-    String(item.kelembapan).trim() !== "" &&
-    String(item.kelembapan).trim() !== "-";
-
   return {
     waktu: waktuStr || "-",
     _ms: waktuMs,
     cuaca: String(item.cuaca || "CERAH").toUpperCase(),
-    suhu: item.suhu != null ? item.suhu : "-",
-    kelembapan: hasHum ? item.kelembapan : "-",
+    suhu: hasValidValue(item.suhu) ? item.suhu : "-",
+    kelembapan: hasValidValue(item.kelembapan) ? item.kelembapan : "-",
     kanopi: String(item.kanopi || "-").toUpperCase(),
     pemicu: String(item.pemicu || "-"),
     ket: String(item.ket || "-"),
@@ -973,34 +977,6 @@ function setManualCanopy(posIndex) {
 document.querySelectorAll(".pos-btn").forEach((btn) => {
   btn.addEventListener("click", () => setManualCanopy(Number(btn.dataset.pos)));
 });
-
-const btnSuhuMinus = document.getElementById("btn-suhu-minus");
-if (btnSuhuMinus) {
-  btnSuhuMinus.addEventListener("click", () => {
-    state.suhu = Math.max(15, state.suhu - 1);
-    if (MODE_DEMO && state.online) {
-      simpanStatusFirebase({
-        suhu: state.suhu,
-        updated_at: formatTimestamp(new Date()),
-      });
-    }
-    renderAll();
-  });
-}
-
-const btnSuhuPlus = document.getElementById("btn-suhu-plus");
-if (btnSuhuPlus) {
-  btnSuhuPlus.addEventListener("click", () => {
-    state.suhu = Math.min(45, state.suhu + 1);
-    if (MODE_DEMO && state.online) {
-      simpanStatusFirebase({
-        suhu: state.suhu,
-        updated_at: formatTimestamp(new Date()),
-      });
-    }
-    renderAll();
-  });
-}
 
 const SIM_PRESETS = {
   cerah: {
